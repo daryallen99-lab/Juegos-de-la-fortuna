@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Juego de la Fortuna</title>
+<style>
+    body{
+        margin:0;
+        font-family: Arial, sans-serif;
+        background: radial-gradient(circle, #111, #000);
+        color:white;
+        text-align:center;
+    }
+    h1{
+        font-size:40px;
+        margin-top:20px;
+        color:#00ffcc;
+        text-shadow:0 0 15px #00ffcc;
+    }
+    .info{
+        font-size:18px;
+        margin:10px auto;
+        max-width:700px;
+        padding:15px;
+        border:2px solid #00ffcc;
+        border-radius:15px;
+        background:rgba(0,0,0,0.6);
+        box-shadow:0 0 20px #00ffcc;
+    }
+    button{
+        padding:15px 25px;
+        margin:10px;
+        font-size:18px;
+        border:none;
+        border-radius:12px;
+        cursor:pointer;
+        background:#00ffcc;
+        color:black;
+        font-weight:bold;
+        box-shadow:0 0 15px #00ffcc;
+        transition:0.2s;
+    }
+    button:hover{
+        transform:scale(1.05);
+    }
+    .grid{
+        display:grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap:12px;
+        max-width:800px;
+        margin:20px auto;
+    }
+    .card{
+        padding:20px;
+        border-radius:15px;
+        background:linear-gradient(145deg,#222,#111);
+        border:2px solid #ff00ff;
+        box-shadow:0 0 15px #ff00ff;
+        cursor:pointer;
+        font-size:16px;
+        font-weight:bold;
+        transition:0.3s;
+    }
+    .card:hover{
+        transform:scale(1.05);
+    }
+    #mensaje{
+        font-size:22px;
+        margin-top:20px;
+        font-weight:bold;
+        color:yellow;
+        text-shadow:0 0 10px yellow;
+    }
+</style>
+</head>
+<body>
+
+<h1>🎰 JUEGO DE LA FORTUNA 🎰</h1>
+
+<div class="info">
+    <p>🔥 Bienvenido al reto secreto del casino online.</p>
+    <p><b>Valor de participación:</b> 2 USDT</p>
+    <p><b>Premio del sorteo:</b> 250 USDT</p>
+    <p>Para jugar necesitas un <b>código de acceso</b>.  
+       Si logras descubrir la carta ganadora, obtendrás un código secreto único
+       para reclamar tu premio.</p>
+</div>
+
+<button onclick="iniciarJuego()">🎮 QUIERO JUGAR</button>
+
+<div id="juego" style="display:none;">
+    <h2>Elige una carta misteriosa...</h2>
+    <div class="grid" id="cartas"></div>
+</div>
+
+<div id="mensaje"></div>
+
+<button id="whatsappBtn" style="display:none;"></button>
+
+<button id="nuevoBtn" style="display:none;" onclick="jugarDeNuevo()">
+    🔁 QUIERO JUGAR DE NUEVO
+</button>
+
+<script>
+/* ================================
+   50 CÓDIGOS DE ACCESO FIJOS
+================================ */
+let codigosAcceso = [
+ "A1B2","C3D4","E5F6","G7H8","J9K1",
+ "L2M3","N4P5","Q6R7","S8T9","U1V2",
+ "W3X4","Y5Z6","B7C8","D9E1","F2G3",
+ "H4J5","K6L7","M8N9","P1Q2","R3S4",
+ "T5U6","V7W8","X9Y1","Z2A3","C4D5",
+ "E6F7","G8H9","J1K2","L3M4","N5P6",
+ "Q7R8","S9T1","U2V3","W4X5","Y6Z7",
+ "A8B9","C1D2","E3F4","G5H6","J7K8",
+ "L9M1","N2P3","Q4R5","S6T7","U8V9",
+ "W1X2","Y3Z4","A5B6","C7D8","E9F1"
+];
+
+/* ================================
+   200 CÓDIGOS FINALES (VISIBLES)
+================================ */
+let codigosFinales = [
+ "PREMIO-0001","PREMIO-0002","PREMIO-0003","PREMIO-0004","PREMIO-0005",
+ "PREMIO-0006","PREMIO-0007","PREMIO-0008","PREMIO-0009","PREMIO-0010",
+ "PREMIO-0011","PREMIO-0012","PREMIO-0013","PREMIO-0014","PREMIO-0015",
+ "PREMIO-0016","PREMIO-0017","PREMIO-0018","PREMIO-0019","PREMIO-0020",
+ "PREMIO-0021","PREMIO-0022","PREMIO-0023","PREMIO-0024","PREMIO-0025",
+ "PREMIO-0026","PREMIO-0027","PREMIO-0028","PREMIO-0029","PREMIO-0030",
+ "PREMIO-0031","PREMIO-0032","PREMIO-0033","PREMIO-0034","PREMIO-0035",
+ "PREMIO-0036","PREMIO-0037","PREMIO-0038","PREMIO-0039","PREMIO-0040",
+ "PREMIO-0041","PREMIO-0042","PREMIO-0043","PREMIO-0044","PREMIO-0045",
+ "PREMIO-0046","PREMIO-0047","PREMIO-0048","PREMIO-0049","PREMIO-0050",
+ "PREMIO-0051","PREMIO-0052","PREMIO-0053","PREMIO-0054","PREMIO-0055",
+ "PREMIO-0056","PREMIO-0057","PREMIO-0058","PREMIO-0059","PREMIO-0060",
+ "PREMIO-0061","PREMIO-0062","PREMIO-0063","PREMIO-0064","PREMIO-0065",
+ "PREMIO-0066","PREMIO-0067","PREMIO-0068","PREMIO-0069","PREMIO-0070",
+ "PREMIO-0071","PREMIO-0072","PREMIO-0073","PREMIO-0074","PREMIO-0075",
+ "PREMIO-0076","PREMIO-0077","PREMIO-0078","PREMIO-0079","PREMIO-0080",
+ "PREMIO-0081","PREMIO-0082","PREMIO-0083","PREMIO-0084","PREMIO-0085",
+ "PREMIO-0086","PREMIO-0087","PREMIO-0088","PREMIO-0089","PREMIO-0090",
+ "PREMIO-0091","PREMIO-0092","PREMIO-0093","PREMIO-0094","PREMIO-0095",
+ "PREMIO-0096","PREMIO-0097","PREMIO-0098","PREMIO-0099","PREMIO-0100",
+ "PREMIO-0101","PREMIO-0102","PREMIO-0103","PREMIO-0104","PREMIO-0105",
+ "PREMIO-0106","PREMIO-0107","PREMIO-0108","PREMIO-0109","PREMIO-0110",
+ "PREMIO-0111","PREMIO-0112","PREMIO-0113","PREMIO-0114","PREMIO-0115",
+ "PREMIO-0116","PREMIO-0117","PREMIO-0118","PREMIO-0119","PREMIO-0120",
+ "PREMIO-0121","PREMIO-0122","PREMIO-0123","PREMIO-0124","PREMIO-0125",
+ "PREMIO-0126","PREMIO-0127","PREMIO-0128","PREMIO-0129","PREMIO-0130",
+ "PREMIO-0131","PREMIO-0132","PREMIO-0133","PREMIO-0134","PREMIO-0135",
+ "PREMIO-0136","PREMIO-0137","PREMIO-0138","PREMIO-0139","PREMIO-0140",
+ "PREMIO-0141","PREMIO-0142","PREMIO-0143","PREMIO-0144","PREMIO-0145",
+ "PREMIO-0146","PREMIO-0147","PREMIO-0148","PREMIO-0149","PREMIO-0150",
+ "PREMIO-0151","PREMIO-0152","PREMIO-0153","PREMIO-0154","PREMIO-0155",
+ "PREMIO-0156","PREMIO-0157","PREMIO-0158","PREMIO-0159","PREMIO-0160",
+ "PREMIO-0161","PREMIO-0162","PREMIO-0163","PREMIO-0164","PREMIO-0165",
+ "PREMIO-0166","PREMIO-0167","PREMIO-0168","PREMIO-0169","PREMIO-0170",
+ "PREMIO-0171","PREMIO-0172","PREMIO-0173","PREMIO-0174","PREMIO-0175",
+ "PREMIO-0176","PREMIO-0177","PREMIO-0178","PREMIO-0179","PREMIO-0180",
+ "PREMIO-0181","PREMIO-0182","PREMIO-0183","PREMIO-0184","PREMIO-0185",
+ "PREMIO-0186","PREMIO-0187","PREMIO-0188","PREMIO-0189","PREMIO-0190",
+ "PREMIO-0191","PREMIO-0192","PREMIO-0193","PREMIO-0194","PREMIO-0195",
+ "PREMIO-0196","PREMIO-0197","PREMIO-0198","PREMIO-0199","PREMIO-0200"
+];
+
+let cartaGanadora = Math.floor(Math.random()*36);
+
+/* ================================
+   INICIO DEL JUEGO
+================================ */
+function iniciarJuego(){
+    let codigo = prompt("Introduce tu código de acceso:");
+
+    if(!codigosAcceso.includes(codigo)){
+        alert("❌ Código inválido. No puedes jugar.");
+        return;
+    }
+
+    document.getElementById("juego").style.display="block";
+    generarCartas();
+}
+
+function generarCartas(){
+    let contenedor = document.getElementById("cartas");
+    contenedor.innerHTML="";
+
+    for(let i=0;i<36;i++){
+        let div = document.createElement("div");
+        div.className="card";
+        div.innerText="🎴 Carta " + (i+1);
+
+        div.onclick = function(){
+            seleccionarCarta(i);
+        };
+
+        contenedor.appendChild(div);
+    }
+}
+
+function seleccionarCarta(num){
+    document.getElementById("mensaje").innerText="";
+
+    if(num===cartaGanadora){
+
+        let codigoFinal = codigosFinales[Math.floor(Math.random()*codigosFinales.length)];
+
+        document.getElementById("mensaje").innerText =
+            "🎉 FELICIDADES! Descubriste el código secreto: " + codigoFinal;
+
+        let whatsapp = document.getElementById("whatsappBtn");
+        whatsapp.style.display="inline-block";
+        whatsapp.innerText="📲 Reclamar premio por WhatsApp";
+        whatsapp.onclick=function(){
+            window.open("https://wa.me/58752291?text=He%20descubierto%20el%20premio%20y%20mi%20codigo%20es%20"+codigoFinal);
+        };
+
+    } else {
+        document.getElementById("mensaje").innerText =
+            "❌ LO SIENTO HAS TENIDO MALA SUERTE. PUEDES INTENTARLO DE NUEVO.";
+
+        document.getElementById("nuevoBtn").style.display="inline-block";
+    }
+}
+
+function jugarDeNuevo(){
+    window.open("https://wa.me/58752291?text=Hola%20quiero%20jugar%20de%20nuevo");
+}
+</script>
+
+</body>
+</html>
